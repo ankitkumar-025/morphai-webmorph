@@ -3,7 +3,13 @@ import { applyFeedbackToPreferences } from '../engines/adaptationEngine';
 import type { IntentCategory } from '../types/intent';
 import type { FeedbackType, InteractionHistoryEntry, UserPreferences } from '../types/layout';
 import type { AccessibilitySettings, PreviewDeviceMode } from '../types/widget';
+import { apiClient, getStoredToken } from '../utils/apiClient';
 import { loadFromStorage, removeFromStorage, saveToStorage } from '../utils/persistence';
+
+function syncPrefsToServer(nextPrefs: UserPreferences) {
+  if (!getStoredToken()) return;
+  void apiClient.savePreferences(nextPrefs).catch(() => {});
+}
 
 const PREFS_KEY = 'morphai_preferences_v1';
 const HISTORY_KEY = 'morphai_history_v1';
@@ -70,6 +76,7 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
       hiddenWidgets: prefs.hiddenWidgets.filter((id) => id !== widgetId),
     };
     saveToStorage(PREFS_KEY, nextPrefs);
+    syncPrefsToServer(nextPrefs);
     set({
       preferences: nextPrefs,
       lastPreferenceChangeNote: isPinned
@@ -87,6 +94,7 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
       pinnedWidgets: prefs.pinnedWidgets.filter((id) => id !== widgetId),
     };
     saveToStorage(PREFS_KEY, nextPrefs);
+    syncPrefsToServer(nextPrefs);
     set({
       preferences: nextPrefs,
       lastPreferenceChangeNote: `Hid "${widgetId}" — MorphAI will suppress it in future generations.`,
@@ -100,6 +108,7 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
       hiddenWidgets: prefs.hiddenWidgets.filter((id) => id !== widgetId),
     };
     saveToStorage(PREFS_KEY, nextPrefs);
+    syncPrefsToServer(nextPrefs);
     set({
       preferences: nextPrefs,
       lastPreferenceChangeNote: `Restored "${widgetId}" to eligible components.`,
@@ -118,6 +127,7 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
       },
     };
     saveToStorage(PREFS_KEY, nextPrefs);
+    syncPrefsToServer(nextPrefs);
     set({
       preferences: nextPrefs,
       lastPreferenceChangeNote: `Adjusted priority weight for "${widgetId}" (${delta > 0 ? '+' : ''}${delta}).`,
@@ -133,6 +143,7 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
       activeWidgetIds
     );
     saveToStorage(PREFS_KEY, nextPreferences);
+    syncPrefsToServer(nextPreferences);
     set({
       preferences: nextPreferences,
       lastPreferenceChangeNote: changeSummary,
@@ -154,6 +165,9 @@ export const usePreferenceStore = create<PreferenceStoreState>((set, get) => ({
   addHistoryEntry: (entry) => {
     const next = [entry, ...get().history].slice(0, 20);
     saveToStorage(HISTORY_KEY, next);
+    if (getStoredToken()) {
+      void apiClient.saveHistoryEntry(entry).catch(() => {});
+    }
     set({ history: next });
   },
 

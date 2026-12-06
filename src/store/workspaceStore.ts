@@ -7,6 +7,7 @@ import type { IntentCategory, IntentDetectionResult } from '../types/intent';
 import type { WorkspaceConfiguration } from '../types/layout';
 import type { DeviceType } from '../types/widget';
 import { loadFromStorage, saveToStorage } from '../utils/persistence';
+import { apiClient, getStoredToken } from '../utils/apiClient';
 import { usePreferenceStore } from './preferenceStore';
 
 const WORKFLOW_STORAGE_KEY = 'morphai_workflow_progress_v1';
@@ -255,6 +256,9 @@ export const useWorkspaceStore = create<WorkspaceStoreState>((set, get) => ({
     const current = get().currentWorkspace;
     const exists = get().savedLayouts.some((l) => l.layoutId === current.layoutId);
     if (exists) return;
+    if (getStoredToken()) {
+      void apiClient.saveWorkspace(current).catch(() => {});
+    }
     set({ savedLayouts: [current, ...get().savedLayouts].slice(0, 12) });
   },
 

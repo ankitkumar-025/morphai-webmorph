@@ -4,16 +4,20 @@ import {
   Bookmark,
   Clock,
   Command,
+  Database,
   LayoutDashboard,
   Moon,
   Settings as SettingsIcon,
+  Shield,
   Sparkles,
   Sun,
   User,
 } from 'lucide-react';
+import { AuthModal } from './components/auth/AuthModal';
 import { HistoryView, SavedLayoutsView } from './components/dashboard/HistoryAndSavedView';
 import { Dashboard } from './pages/Dashboard';
 import { Settings } from './pages/Settings';
+import { useAuthStore } from './store/authStore';
 import { usePreferenceStore } from './store/preferenceStore';
 import { useWorkspaceStore } from './store/workspaceStore';
 
@@ -30,7 +34,16 @@ export const App: React.FC = () => {
   const currentWorkspace = useWorkspaceStore((s) => s.currentWorkspace);
   const alerts = useWorkspaceStore((s) => s.alerts);
 
+  const user = useAuthStore((s) => s.user);
+  const apiStatus = useAuthStore((s) => s.apiStatus);
+  const initializeSession = useAuthStore((s) => s.initializeSession);
+  const setShowAuthModal = useAuthStore((s) => s.setShowAuthModal);
+
   const unacknowledgedCount = alerts.filter((a) => !a.acknowledged).length;
+
+  useEffect(() => {
+    void initializeSession();
+  }, [initializeSession]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -105,6 +118,20 @@ export const App: React.FC = () => {
               {currentWorkspace.widgets.length} active widgets •{' '}
               {currentWorkspace.navigation.length} nav links
             </p>
+            <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-200 pt-2 dark:border-slate-800">
+              <Database className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span
+                className={
+                  apiStatus === 'connected'
+                    ? 'font-medium text-emerald-500'
+                    : 'font-medium text-amber-500'
+                }
+              >
+                {apiStatus === 'connected'
+                  ? 'Express API + DB Connected'
+                  : 'Local Storage Mode'}
+              </span>
+            </div>
           </div>
         </aside>
 
@@ -179,12 +206,20 @@ export const App: React.FC = () => {
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
 
-              <div className="hidden items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 sm:flex">
-                <User className="h-3.5 w-3.5 text-blue-400" />
-                <span className="font-medium">Alex Morgan</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs hover:border-blue-500/50 dark:border-slate-700"
+              >
+                {user ? <Shield className="h-3.5 w-3.5 text-emerald-400" /> : <User className="h-3.5 w-3.5 text-blue-400" />}
+                <span className="hidden font-medium sm:inline">
+                  {user ? `${user.name} (${user.role})` : 'Sign In / RBAC'}
+                </span>
+              </button>
             </div>
           </header>
+
+          <AuthModal />
 
           {/* Main Content Area */}
           <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">

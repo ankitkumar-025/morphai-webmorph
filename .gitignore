@@ -25,3 +25,7 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Runtime local database
+server/data/*.tmp
+server/data/morphai-db.json
