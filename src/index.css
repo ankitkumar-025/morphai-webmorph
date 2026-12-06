@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --morph-bg: #f8fafc;
+    --morph-surface: #ffffff;
+    --morph-border: #e2e8f0;
+  }
+
+  .dark {
+    --morph-bg: #060913;
+    --morph-surface: #0b1120;
+    --morph-border: #1e293b;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+}
+
+/* Accessibility: Large Text Mode */
+.a11y-large-text {
+  font-size: 17px;
+}
+
+.a11y-large-text h1 {
+  font-size: 1.75rem;
+}
+
+.a11y-large-text h2 {
+  font-size: 1.35rem;
+}
+
+.a11y-large-text h3 {
+  font-size: 1.15rem;
+}
+
+/* Accessibility: High Contrast Mode */
+.a11y-high-contrast.dark {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.a11y-high-contrast.dark .morph-card {
+  background-color: #090d16 !important;
+  border-color: #60a5fa !important;
+  border-width: 1.5px !important;
+}
+
+.a11y-high-contrast:not(.dark) .morph-card {
+  background-color: #ffffff !important;
+  border-color: #0f172a !important;
+  border-width: 1.5px !important;
+}
+
+.a11y-high-contrast *:focus-visible {
+  outline: 3px solid #facc15 !important;
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
